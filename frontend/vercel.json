@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://employee-onboarding-assistant-api.onrender.com/api/:path*"
+      "destination": "https://employee-onboard-assistent.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
