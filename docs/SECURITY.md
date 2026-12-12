@@ -10,7 +10,7 @@
 | **Authorization** | Server-side RBAC | `authenticate` + `authorize('admin')` / ownership checks on every protected route |
 | **Input Validation** | Schema validation | `zod` schemas on request `body`, `query`, and `params` |
 | **Injection Defense** | NoSQL injection guard | `express-mongo-sanitize` strips `$` and `.` operator keys |
-| **Rate Limiting** | Abuse prevention | Redis-backed rate limiting on `/api/auth/login` and `/api/ai/chat` |
+| **Rate Limiting** | Abuse prevention | In-memory window rate limiting on `/api/auth/login`, `/api/ai/chat`, and `/api/ai/ask` |
 | **File Uploads** | Strict upload filtering | Extension + MIME allowlist + `MAX_FILE_SIZE_MB` limit via `multer` |
 | **RAG Access Control** | Document isolation | Pinecone metadata filters enforce `organizationId` and `accessLevel`/`department` |
 | **Secret Management** | Zero client-side secrets | AI, Pinecone, JWT, and DB keys kept strictly on backend via environment variables |

@@ -57,8 +57,7 @@ For every protected request below:
   "status": "ready",
   "aiServiceInitialized": true,
   "llmProviderConfigured": true,
-  "openaiConfigured": true,
-  "geminiConfigured": false,
+  "geminiConfigured": true,
   "pineconeConfigured": true,
   "vectorDbConnected": true
 }

@@ -65,12 +65,7 @@ function isRagConfigured() {
     (process.env.PINECONE_API_KEY || env.pineconeApiKey) &&
       (process.env.PINECONE_INDEX || process.env.PINECONE_INDEX_NAME || env.pineconeIndexName)
   );
-  const llmConfigured = Boolean(
-    process.env.OPENAI_API_KEY ||
-      env.openaiApiKey ||
-      process.env.GEMINI_API_KEY ||
-      env.geminiApiKey
-  );
+  const llmConfigured = Boolean(process.env.GEMINI_API_KEY || env.geminiApiKey);
   return pineconeConfigured && llmConfigured;
 }
 
@@ -152,12 +147,10 @@ async function askAssistant({ question, user, employee }) {
 }
 
 async function getAiHealth() {
-  const openaiConfigured = Boolean(process.env.OPENAI_API_KEY || env.openaiApiKey);
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY || env.geminiApiKey);
   const pineconeStatus = await pineconeService.checkConnection();
 
-  const llmConfigured = openaiConfigured || geminiConfigured;
-  const initialized = llmConfigured && pineconeStatus.configured;
+  const initialized = geminiConfigured && pineconeStatus.configured;
 
   return {
     status:
@@ -167,8 +160,7 @@ async function getAiHealth() {
           ? 'degraded'
           : 'local-faq-fallback',
     aiServiceInitialized: initialized,
-    llmProviderConfigured: llmConfigured,
-    openaiConfigured,
+    llmProviderConfigured: geminiConfigured,
     geminiConfigured,
     pineconeConfigured: pineconeStatus.configured,
     vectorDbConnected: pineconeStatus.connected,

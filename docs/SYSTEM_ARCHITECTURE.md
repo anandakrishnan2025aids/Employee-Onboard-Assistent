@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-**Employee Onboarding Assistant** is an AI-powered enterprise SaaS onboarding platform built with a modular MVC Express backend, a React + Vite + Tailwind CSS frontend, MongoDB for persistent relational-document data, Redis for dashboard caching and rate limiting, and a Pinecone-backed Retrieval-Augmented Generation (RAG) pipeline powered by configurable LLM/Embedding providers (Gemini or OpenAI).
+**Employee Onboarding Assistant** is an AI-powered enterprise SaaS onboarding platform built with a modular MVC Express backend, a React + Vite + Tailwind CSS frontend, MongoDB for persistent data, and a Pinecone-backed Retrieval-Augmented Generation (RAG) pipeline powered by **Google Gemini**.
 
 ---
 
@@ -21,7 +21,7 @@ flowchart TB
     subgraph Edge["Security & Edge Middleware (Express.js)"]
         Helmet["Helmet + CORS"]
         Sanitize["Mongo Sanitize + Body Limits"]
-        RateLimit["Redis-Backed Rate Limiter<br/>(/api/auth/login, /api/ai/chat)"]
+        RateLimit["In-Memory Rate Limiter<br/>(/api/auth/login, /api/ai/*)"]
         AuthMW["JWT Auth + RBAC Guard"]
     end
 
@@ -34,14 +34,13 @@ flowchart TB
 
     subgraph Data["Data & Vector Stores"]
         Mongo[("MongoDB<br/>(9 Collections + Indexes)")]
-        Redis[("Redis<br/>(Dashboard Cache + Rate Limits)")]
         Pinecone[("Pinecone Vector DB<br/>(Org & Access-Filtered Chunks)")]
         Storage[("Local / Volume Storage<br/>(Uploaded PDFs / DOCX)")]
     end
 
     subgraph AI["External AI Providers (Backend Only)"]
-        Embeddings["Embeddings API<br/>(Gemini text-embedding-004 / OpenAI)"]
-        LLM["LLM API<br/>(Gemini / OpenAI Chat)"]
+        Embeddings["Embeddings API<br/>(Gemini text-embedding-004)"]
+        LLM["LLM API<br/>(Gemini 2.0 Flash)"]
     end
 
     UI --> Router --> API_Client
@@ -52,8 +51,6 @@ flowchart TB
     Controllers --> Validators
     Controllers --> Services
     Services --> Models --> Mongo
-    Services <-->|Cache-Aside + Invalidation| Redis
-    RateLimit <--> Redis
     Services <-->|File Read/Write| Storage
     Services <-->|Upsert & Similarity Search| Pinecone
     Services <-->|Generate Embeddings| Embeddings
@@ -71,7 +68,6 @@ sequenceDiagram
     participant FE as React Frontend
     participant MW as Express Middleware (Helmet, RateLimit, JWT, RBAC)
     participant Ctrl as Controller + Zod Validator
-    participant Cache as Redis Cache Service
     participant DB as MongoDB (Mongoose)
 
     User->>FE: Triggers UI action (e.g., load dashboard or update task)
@@ -79,20 +75,8 @@ sequenceDiagram
     MW->>MW: Verify JWT signature & role permission
     MW->>Ctrl: Forward authenticated req.user
     Ctrl->>Ctrl: Validate params/body via Zod schema
-    alt Cached Read (e.g., GET /api/dashboard/admin)
-        Ctrl->>Cache: get("dashboard:admin:<orgId>")
-        alt Cache Hit
-            Cache-->>Ctrl: Return cached stats JSON
-        else Cache Miss
-            Ctrl->>DB: Aggregate employees, tasks, activity logs
-            DB-->>Ctrl: Fresh metrics
-            Ctrl->>Cache: setex("dashboard:admin:<orgId>", TTL, stats)
-        end
-    else Mutation (e.g., PATCH /api/tasks/:id/status)
-        Ctrl->>DB: Update OnboardingTask & ActivityLog
-        DB-->>Ctrl: Updated document
-        Ctrl->>Cache: delPattern("dashboard:*:<orgId>")
-    end
+    Ctrl->>DB: Query or mutate MongoDB collections
+    DB-->>Ctrl: Query / update result
     Ctrl-->>FE: Standardized JSON { success, message, data }
     FE-->>User: Render updated state + toast feedback
 ```
@@ -103,11 +87,11 @@ sequenceDiagram
 
 ```text
 backend/src/
-├── config/         # Environment config, MongoDB connection, Redis client, AI/Pinecone clients
+├── config/         # Environment config, MongoDB connection
 ├── models/         # 9 Mongoose schemas with validation and indexes
 ├── validators/     # Zod input validation schemas per module
-├── middleware/     # JWT verification, RBAC role guards, Redis rate limiters, error handler, upload validation
-├── services/       # Business logic: cacheService, progressService, notificationService, documentParser, embeddingService, pineconeService, ragService
+├── middleware/     # JWT verification, RBAC role guards, rate limiters, error handler, upload validation
+├── services/       # Business logic: progressService, notificationService, documentParser, embeddingService, pineconeService, ragService, faqRagService
 ├── controllers/    # Thin HTTP handlers delegating to services & models
 ├── routes/         # Express route definitions mounted under /api/*
 ├── utils/          # AppError, asyncHandler, logger, response formatter, seed utility

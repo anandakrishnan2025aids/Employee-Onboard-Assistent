@@ -8,7 +8,6 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { calculateCompletionStats, syncEmployeeOnboardingStatus } = require('../services/progressService');
 const { createNotification } = require('../services/notificationService');
-const { invalidateDashboardCache } = require('../services/cacheService');
 const { logActivity } = require('../services/activityService');
 
 const createEmployee = asyncHandler(async (req, res) => {
@@ -100,7 +99,6 @@ const createEmployee = asyncHandler(async (req, res) => {
     }
   }
 
-  await invalidateDashboardCache(orgId);
   await logActivity({
     actorUser: req.user,
     action: 'employee_created',
@@ -248,7 +246,6 @@ const updateEmployee = asyncHandler(async (req, res) => {
     await User.findByIdAndUpdate(employee.userId, userUpdates);
   }
 
-  await invalidateDashboardCache(req.user.organizationId);
   await logActivity({
     actorUser: req.user,
     action: 'employee_updated',
@@ -282,7 +279,6 @@ const deleteEmployee = asyncHandler(async (req, res) => {
     employee.isActive = false;
     await employee.save();
     await User.findByIdAndUpdate(employee.userId, { isActive: false });
-    await invalidateDashboardCache(req.user.organizationId);
     await logActivity({
       actorUser: req.user,
       action: 'employee_deactivated',
@@ -304,7 +300,6 @@ const deleteEmployee = asyncHandler(async (req, res) => {
     User.findByIdAndDelete(employee.userId),
   ]);
 
-  await invalidateDashboardCache(req.user.organizationId);
   await logActivity({
     actorUser: req.user,
     action: 'employee_deleted',

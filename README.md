@@ -1,6 +1,6 @@
 # Employee Onboarding Assistant — AI Powered
 
-A full-stack enterprise SaaS application for managing employee onboarding checklists, HR resources, analytics, notifications, and a Retrieval-Augmented Generation (RAG) AI policy assistant powered by **Pinecone** and **Gemini / OpenAI**.
+A full-stack enterprise SaaS application for managing employee onboarding checklists, HR resources, analytics, notifications, and a Retrieval-Augmented Generation (RAG) AI policy assistant powered by **Pinecone** and **Google Gemini**.
 
 ---
 
@@ -19,8 +19,7 @@ A full-stack enterprise SaaS application for managing employee onboarding checkl
   - Authorized Company Resources viewer & downloader.
   - **AI Onboarding Assistant (RAG)**: Ask questions about company policies, leave entitlements, remote work, and IT setup with grounded answers, page/section citations, suggested prompts, and persistent chat history.
 - **Performance & Security**:
-  - **Redis** caching for admin dashboard & analytics + Redis-backed rate limiting on `/api/auth/login` and `/api/ai/chat`, with graceful fallback when Redis is unavailable.
-  - Helmet, strict CORS, Zod validation, `express-mongo-sanitize`, and zero client-side API keys.
+  - Helmet, strict CORS, Zod validation, `express-mongo-sanitize`, in-memory rate limiting on `/api/auth/login` and AI endpoints, and zero client-side API keys.
 
 ---
 
@@ -31,18 +30,8 @@ Comprehensive architecture documentation with Mermaid diagrams lives in `docs/`:
 - [Database Schema](docs/DATABASE_SCHEMA.md)
 - [API Documentation](docs/API_DOCUMENTATION.md)
 - [RAG Pipeline Architecture](docs/RAG_ARCHITECTURE.md)
-- [Redis Caching & Rate Limiting](docs/REDIS_CACHING.md)
 - [Security Architecture](docs/SECURITY.md)
 - [Deployment Guide](docs/DEPLOYMENT.md)
-
----
-
-## Redis Caching Strategy
-
-1. **Dashboard & Analytics Cache-Aside**: `GET /api/dashboard/admin` and `GET /api/dashboard/analytics` check Redis keys `dashboard:admin:<organizationId>` and `dashboard:analytics:<organizationId>` (TTL `120s`). Cache hits return `X-Cache: HIT`; misses query MongoDB, populate Redis, and return `X-Cache: MISS`.
-2. **Automatic Cache Invalidation**: Creating, updating, deactivating, or deleting employees, tasks, or applying templates automatically invalidates both dashboard cache keys.
-3. **Security Exclusion**: Sensitive individual employee records and private `ChatHistory` conversations are never cached in Redis.
-4. **Rate Limiting & Graceful Fallback**: `/api/auth/login` (25 req / 15m) and `/api/ai/chat` (30 req / 15m) use Redis counters and seamlessly fall back to an in-memory window if Redis is offline.
 
 ---
 
@@ -50,9 +39,9 @@ Comprehensive architecture documentation with Mermaid diagrams lives in `docs/`:
 
 ### Prerequisites
 - Node.js `v20+` (tested on `v24`)
-- MongoDB `7+` and Redis `7+` (or Docker Desktop)
-- Pinecone index (dimension matching your embedding model, e.g. `768` for Gemini `text-embedding-004` or `1536` for OpenAI `text-embedding-3-small`)
-- Gemini API key (`GEMINI_API_KEY`) or OpenAI API key (`OPENAI_API_KEY`)
+- MongoDB `7+` (or Docker Desktop)
+- Pinecone index (dimension matching your Gemini embedding model: `768` for `text-embedding-004`)
+- Google Gemini API key (`GEMINI_API_KEY`)
 
 ### 1. Environment Configuration
 Copy `.env.example` to `backend/.env` and update the placeholder values:
@@ -61,7 +50,7 @@ cp .env.example backend/.env
 ```
 Copy `frontend/.env.example` to `frontend/.env` if running against a non-proxied backend URL.
 
-### 2. Option A — Run Backend + MongoDB + Redis via Docker Compose
+### 2. Option A — Run Backend + MongoDB via Docker Compose
 ```bash
 docker compose up --build -d
 ```
@@ -73,7 +62,7 @@ npm run dev
 ```
 
 ### 3. Option B — Run Natively
-Start MongoDB and Redis locally, then:
+Start MongoDB locally, then:
 ```bash
 # Backend
 cd backend
@@ -121,7 +110,6 @@ npm run build
 - [x] Resource upload, role/department access control, and download
 - [x] RAG AI Pipeline (PDF/DOCX/TXT extraction -> chunking -> embeddings -> Pinecone -> grounded LLM + citations)
 - [x] In-app Notifications (assignments, upcoming deadlines, overdue, completion milestones)
-- [x] Redis Dashboard Caching, Invalidation, Rate Limiting & Graceful Fallback
 - [x] Jest & Supertest Automated Test Suite
 - [x] Backend Dockerfile, `docker-compose.yml`, GitHub Actions CI/CD, Vercel & Render configs
 

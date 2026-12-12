@@ -5,7 +5,6 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-jwt-secret-key-at-least-32-characters';
-process.env.REDIS_ENABLED = 'false';
 
 function findLocalMongodBinary() {
   if (process.env.MONGOMS_SYSTEM_BINARY && fs.existsSync(process.env.MONGOMS_SYSTEM_BINARY)) {

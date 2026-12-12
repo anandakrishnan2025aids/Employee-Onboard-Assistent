@@ -6,7 +6,6 @@ const morgan = require('morgan');
 const mongoSanitize = require('express-mongo-sanitize');
 const mongoose = require('mongoose');
 const env = require('./config/env');
-const { isRedisAvailable } = require('./config/redis');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
@@ -27,7 +26,7 @@ app.use(
   cors({
     origin: env.corsOrigin.split(',').map((o) => o.trim()),
     credentials: true,
-    exposedHeaders: ['X-Cache', 'X-RateLimit-Limit', 'X-RateLimit-Remaining'],
+    exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining'],
   })
 );
 app.use(compression());
@@ -48,7 +47,6 @@ app.get('/api/health', (_req, res) => {
       uptime: Math.floor(process.uptime()),
       environment: env.nodeEnv,
       database: dbReady ? 'connected' : 'disconnected',
-      redis: isRedisAvailable() ? 'connected' : 'fallback',
       aiProvider: env.aiProvider,
     },
   });

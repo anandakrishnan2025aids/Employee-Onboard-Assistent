@@ -6,7 +6,6 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { syncEmployeeOnboardingStatus } = require('../services/progressService');
 const { createNotification } = require('../services/notificationService');
-const { invalidateDashboardCache } = require('../services/cacheService');
 const { logActivity } = require('../services/activityService');
 
 const createTask = asyncHandler(async (req, res) => {
@@ -43,7 +42,6 @@ const createTask = asyncHandler(async (req, res) => {
     organizationId: orgId,
   });
 
-  await invalidateDashboardCache(orgId);
   await logActivity({
     actorUser: req.user,
     action: 'task_created',
@@ -182,7 +180,6 @@ const updateTask = asyncHandler(async (req, res) => {
     await syncEmployeeOnboardingStatus(previousEmployeeId);
   }
 
-  await invalidateDashboardCache(req.user.organizationId);
   await logActivity({
     actorUser: req.user,
     action: 'task_updated',
@@ -212,7 +209,6 @@ const deleteTask = asyncHandler(async (req, res) => {
   }
 
   await syncEmployeeOnboardingStatus(task.employeeId);
-  await invalidateDashboardCache(req.user.organizationId);
   await logActivity({
     actorUser: req.user,
     action: 'task_deleted',
@@ -285,7 +281,6 @@ const updateTaskStatus = asyncHandler(async (req, res) => {
     }
   }
 
-  await invalidateDashboardCache(orgId);
   await logActivity({
     actorUser: req.user,
     action: 'task_status_updated',

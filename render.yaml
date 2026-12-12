@@ -17,17 +17,17 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: REDIS_URL
-        sync: false
-      - key: REDIS_ENABLED
-        value: "true"
       - key: AI_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_API_KEY
-        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: GEMINI_EMBEDDING_MODEL
+        value: text-embedding-004
       - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_INDEX
         sync: false
       - key: PINECONE_INDEX_NAME
         sync: false

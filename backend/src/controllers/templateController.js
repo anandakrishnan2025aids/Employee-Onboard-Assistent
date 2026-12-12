@@ -6,7 +6,6 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { syncEmployeeOnboardingStatus } = require('../services/progressService');
 const { createNotification } = require('../services/notificationService');
-const { invalidateDashboardCache } = require('../services/cacheService');
 const { logActivity } = require('../services/activityService');
 
 const createTemplate = asyncHandler(async (req, res) => {
@@ -119,7 +118,6 @@ const applyTemplateToEmployee = asyncHandler(async (req, res) => {
     organizationId: orgId,
   });
 
-  await invalidateDashboardCache(orgId);
   await logActivity({
     actorUser: req.user,
     action: 'template_applied',

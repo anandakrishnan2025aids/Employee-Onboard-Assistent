@@ -8,20 +8,9 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { calculateCompletionStats } = require('../services/progressService');
 const { syncDeadlineNotificationsForUser } = require('../services/notificationService');
-const { getCache, setCache, getDashboardCacheKeys } = require('../services/cacheService');
 
 const getAdminDashboard = asyncHandler(async (req, res) => {
   const orgId = req.user.organizationId;
-  const { adminDashboard } = getDashboardCacheKeys(orgId);
-
-  const cached = await getCache(adminDashboard);
-  if (cached.hit) {
-    res.setHeader('X-Cache', 'HIT');
-    return sendSuccess(res, {
-      message: 'Admin dashboard retrieved (cached)',
-      data: cached.value,
-    });
-  }
 
   const [employees, tasks, recentActivities, totalDocuments, totalResources] = await Promise.all([
     Employee.find({ organizationId: orgId, isActive: true }).sort({ createdAt: -1 }),
@@ -103,9 +92,6 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
     recentActivities,
   };
 
-  await setCache(adminDashboard, payload);
-  res.setHeader('X-Cache', 'MISS');
-
   return sendSuccess(res, {
     message: 'Admin dashboard retrieved',
     data: payload,
@@ -114,16 +100,6 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
 
 const getAnalytics = asyncHandler(async (req, res) => {
   const orgId = req.user.organizationId;
-  const { analyticsDashboard } = getDashboardCacheKeys(orgId);
-
-  const cached = await getCache(analyticsDashboard);
-  if (cached.hit) {
-    res.setHeader('X-Cache', 'HIT');
-    return sendSuccess(res, {
-      message: 'Analytics retrieved (cached)',
-      data: cached.value,
-    });
-  }
 
   const [employees, tasks] = await Promise.all([
     Employee.find({ organizationId: orgId, isActive: true }),
@@ -206,9 +182,6 @@ const getAnalytics = asyncHandler(async (req, res) => {
     taskStatusBreakdown,
     weeklyTrend,
   };
-
-  await setCache(analyticsDashboard, payload);
-  res.setHeader('X-Cache', 'MISS');
 
   return sendSuccess(res, {
     message: 'Analytics retrieved',

@@ -13,21 +13,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: onboardai-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
@@ -41,24 +26,20 @@ services:
       PORT: 5000
       CORS_ORIGIN: http://localhost:5173
       MONGODB_URI: mongodb://mongodb:27017/employee_onboarding
-      REDIS_URL: redis://redis:6379
-      REDIS_ENABLED: "true"
       JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-replace-before-prod}
       AI_PROVIDER: ${AI_PROVIDER:-gemini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-text-embedding-004}
       PINECONE_API_KEY: ${PINECONE_API_KEY:-}
+      PINECONE_INDEX: ${PINECONE_INDEX:-employee-onboarding-rag}
       PINECONE_INDEX_NAME: ${PINECONE_INDEX_NAME:-employee-onboarding-rag}
     volumes:
       - backend_uploads:/app/uploads
     depends_on:
       mongodb:
         condition: service_healthy
-      redis:
-        condition: service_healthy
 
 volumes:
   mongodb_data:
-  redis_data:
   backend_uploads:
-

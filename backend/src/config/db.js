@@ -1,17 +1,21 @@
-const mongoose = require('mongoose');
-const env = require('./env');
+const mongoose = require("mongoose");
 
-async function connectDB(uri = env.mongodbUri) {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
-  return mongoose.connection;
-}
+const connectDB = async () => {
+    try {
+        const mongoURI = process.env.MONGO_URI;
 
-async function disconnectDB() {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.disconnect();
-  }
-}
+        if (!mongoURI) {
+            throw new Error("MONGO_URI is missing");
+        }
 
-module.exports = { connectDB, disconnectDB };
+        await mongoose.connect(mongoURI);
 
+        console.log("MongoDB Atlas connected successfully");
+
+    } catch (error) {
+        console.error("MongoDB connection error:", error.message);
+        throw error;
+    }
+};
+
+module.exports = connectDB;

@@ -30,7 +30,7 @@ Error responses:
 sequenceDiagram
     participant Client
     participant API as Express Auth API
-    participant Limiter as Redis Rate Limiter
+    participant Limiter as Rate Limiter
     participant DB as MongoDB (User)
 
     Client->>API: POST /api/auth/login { email, password }
@@ -94,9 +94,9 @@ sequenceDiagram
 
 | Method | Endpoint | Role | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/dashboard/admin` | Admin | Aggregated KPIs, department progress, recent activities (Redis-cached) |
+| `GET` | `/api/dashboard/admin` | Admin | Aggregated KPIs, department progress, recent activities |
 | `GET` | `/api/dashboard/employee` | Employee / Admin | Personal completion percentage, task breakdown, upcoming deadlines |
-| `GET` | `/api/dashboard/analytics` | Admin | Detailed analytics datasets for Recharts visualizations (Redis-cached) |
+| `GET` | `/api/dashboard/analytics` | Admin | Detailed analytics datasets for Recharts visualizations |
 
 ---
 

@@ -178,12 +178,12 @@ describe('Employee Onboarding AI RAG API (src/tests/app.test.js)', () => {
     expect(res.body.message).toContain('Vector database');
   });
 
-  test('11. OpenAI API failures are handled gracefully with HTTP 503', async () => {
+  test('11. Gemini API failures are handled gracefully with HTTP 503', async () => {
     const { token } = await createEmployeeFixture({ employeeId: 'EMP006' });
 
     jest
       .spyOn(embeddingService, 'generateEmbedding')
-      .mockRejectedValue(new AppError('Embedding service unavailable: OpenAI rate error', 503));
+      .mockRejectedValue(new AppError('Gemini embedding service unavailable: quota error', 503));
 
     const res = await request(app)
       .post('/api/ai/ask')
